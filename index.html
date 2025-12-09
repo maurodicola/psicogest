@@ -1,0 +1,3282 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PsicoGest - Gestione Studio Psicoterapia</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: linear-gradient(135deg, #E8F5E8 0%, #C8E6C9 100%);
+            --card-bg: rgba(255,255,255,0.95);
+            --border-light: rgba(129,199,132,0.3);
+            --text-primary: #2E7D32;
+            --text-muted: #6B8E70;
+            --accent-gold: #F9A825;
+            --shadow: 0 15px 35px rgba(129,199,132,0.2);
+            --radius: 20px;
+            --transition: all 0.3s cubic-bezier(0.25,0.46,0.45,0.94);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html, body { 
+            font-family: 'Poppins', sans-serif; 
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            width: 100%;
+            max-width: 100vw;
+        }
+
+        /* PAGES */
+        .page { display: none; min-height: 100vh; overflow-x: hidden; max-width: 100vw; }
+        .page.active { display: block; }
+
+        /* HEADER */
+        .header {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-light);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { 
+            font-size: 1.8rem; 
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .logo i { 
+            font-size: 2.2rem; 
+            background: linear-gradient(135deg, #81C784, #4CAF50);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        .back-btn {
+            background: rgba(129,199,132,0.2);
+            border: 2px solid var(--border-light);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .back-btn:hover { background: var(--accent-gold); color: white; border-color: var(--accent-gold); }
+
+        /* Profile Dropdown */
+        .profile-dropdown {
+            position: relative;
+        }
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem 0.5rem 0.5rem;
+            background: rgba(129,199,132,0.1);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .profile-btn:hover {
+            background: rgba(129,199,132,0.2);
+        }
+        .profile-btn i {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+        .profile-dropdown.open .profile-btn i {
+            transform: rotate(180deg);
+        }
+        .profile-menu {
+            position: absolute;
+            top: calc(100% + 0.5rem);
+            right: 0;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            border: 1px solid var(--border-light);
+            min-width: 220px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: var(--transition);
+            z-index: 200;
+            overflow: hidden;
+        }
+        .profile-dropdown.open .profile-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .profile-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-primary);
+        }
+        .profile-menu-item:hover {
+            background: rgba(129,199,132,0.1);
+        }
+        .profile-menu-item i {
+            width: 20px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+        .profile-menu-divider {
+            height: 1px;
+            background: var(--border-light);
+            margin: 0.25rem 0;
+        }
+
+        /* HOME PAGE */
+        .main-container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+        .hero-section { text-align: center; margin-bottom: 4rem; padding: 3rem 2rem; }
+        .hero-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--text-primary), #4CAF50);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2rem;
+            margin: 2.5rem 0 4rem;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            border: 1px solid var(--border-light);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .stat-card:hover { transform: translateY(-8px); box-shadow: var(--shadow); }
+        .stat-icon { font-size: 3rem; margin-bottom: 1rem; background: linear-gradient(135deg, #81C784, #4CAF50); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-number { font-size: 2.5rem; font-weight: 700; color: var(--text-primary); }
+        .stat-label { color: var(--text-muted); font-weight: 500; }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+        .action-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 3rem 2.5rem;
+            text-align: center;
+            border: 1px solid var(--border-light);
+            transition: var(--transition);
+        }
+        .action-card:hover { transform: translateY(-12px); box-shadow: var(--shadow); }
+        .action-icon { font-size: 4rem; margin-bottom: 1.5rem; opacity: 0.8; background: linear-gradient(135deg, #81C784, #4CAF50); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .action-btn {
+            background: linear-gradient(135deg, #4CAF50, #45A049);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+        .action-btn:hover { transform: scale(1.05); box-shadow: 0 8px 25px rgba(76,175,80,0.3); }
+
+        /* PATIENTS LIST PAGE */
+        .patients-page { padding: 2rem; max-width: 1400px; margin: 0 auto; }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .page-title { font-size: 2.5rem; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 1rem; }
+        .search-container {
+            position: relative;
+            max-width: 400px;
+            flex: 1;
+        }
+        .search-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 2px solid var(--border-light);
+            border-radius: 50px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--card-bg);
+        }
+        .search-input:focus { outline: none; border-color: var(--accent-gold); box-shadow: 0 0 0 3px rgba(249,168,37,0.1); }
+        .search-icon { position: absolute; left: 1.25rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+
+        .patients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        .patient-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 2rem;
+            border: 1px solid var(--border-light);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .patient-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow);
+            border-color: var(--accent-gold);
+        }
+        .patient-avatar { 
+            width: 70px; height: 70px; border-radius: 50%; 
+            background: linear-gradient(135deg, #81C784, #A5D6A7);
+            margin: 0 auto 1rem;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; font-weight: 600; color: white;
+        }
+        .patient-name { font-size: 1.4rem; font-weight: 600; text-align: center; margin-bottom: 0.5rem; }
+        .patient-meta { text-align: center; color: var(--text-muted); font-size: 0.95rem; }
+        .patient-next-appt { 
+            margin-top: 1rem; 
+            padding: 0.75rem 1.5rem;
+            background: rgba(249,168,37,0.1);
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* PATIENT DETAIL PAGE */
+        .patient-detail-page { padding: 2rem; max-width: 1200px; margin: 0 auto; overflow-x: hidden; }
+        .patient-detail-container {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2rem;
+            max-width: 100%;
+            align-items: start;
+        }
+        .patient-summary {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+            height: fit-content;
+        }
+        .patient-summary .patient-avatar {
+            width: 100px;
+            height: 100px;
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .patient-summary .patient-name {
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+        }
+        .patient-id {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .patient-summary .patient-meta {
+            text-align: left;
+            border-top: 1px solid var(--border-light);
+            padding-top: 1.5rem;
+        }
+        .meta-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .meta-item:last-child { border-bottom: none; }
+        .meta-label { color: var(--text-muted); font-size: 0.9rem; }
+        .meta-value { font-weight: 600; color: var(--text-primary); }
+
+        .tabs-nav {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .tabs-nav.tabs-centered {
+            justify-content: center;
+        }
+        .tab-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--border-light);
+            color: var(--text-muted);
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+        .tab-btn:hover { border-color: var(--accent-gold); }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #4CAF50, #45A049);
+            color: white;
+            border-color: #4CAF50;
+        }
+        .tab-content {
+            display: none;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+            min-height: 400px;
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+        .tab-content.active { display: block; }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+            max-width: 100%;
+        }
+        .clinical-section {
+            background: rgba(255,255,255,0.7);
+            padding: 1.75rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            min-height: 120px;
+        }
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-primary);
+        }
+        .clinical-text {
+            white-space: pre-wrap;
+            line-height: 1.7;
+            color: #4a6f4f;
+            font-size: 1rem;
+            min-height: 80px;
+            border: none;
+            background: transparent;
+            outline: none;
+            cursor: text;
+        }
+        .clinical-text:empty:before {
+            content: attr(data-placeholder);
+            color: var(--text-muted);
+            font-style: italic;
+        }
+        .appt-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .appt-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-light);
+            transition: var(--transition);
+        }
+        .appt-item:hover { background: rgba(129,199,132,0.1); }
+        .new-appt-form {
+            background: rgba(129,199,132,0.1);
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin-top: 1.5rem;
+        }
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .form-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            font-family: inherit;
+            min-width: 0;
+            width: 100%;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+        .form-btn {
+            background: linear-gradient(135deg, var(--accent-gold), #FFCC02);
+            color: #2E7D32;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+        .form-btn:hover { transform: scale(1.05); }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 3rem;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .patient-detail-container { grid-template-columns: 1fr; }
+            .patient-summary { position: static; }
+        }
+        @media (max-width: 768px) {
+            .header { padding: 1rem; flex-wrap: wrap; gap: 1rem; }
+            .logo { font-size: 1.4rem; }
+            .logo i { font-size: 1.8rem; }
+            .back-btn { padding: 0.5rem 1rem; font-size: 0.9rem; }
+            .main-container { padding: 0 1rem; }
+            .patients-page { padding: 1rem; }
+            .patients-grid { grid-template-columns: 1fr; }
+            .tabs-nav { flex-direction: column; }
+            .tab-btn { padding: 0.75rem 1.25rem; justify-content: center; }
+            .section-grid { grid-template-columns: 1fr; }
+            .form-row { flex-direction: column; }
+            .patient-detail-page { padding: 1rem; }
+            .page-title { font-size: 1.8rem; }
+            .tab-content { padding: 1.5rem; }
+            .clinical-section { padding: 1.25rem; }
+            .new-appt-form { padding: 1rem; }
+        }
+
+        /* CALENDAR PAGE */
+        .calendar-page {
+            padding: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            overflow-x: hidden;
+        }
+        .calendar-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .calendar-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            min-width: 200px;
+            text-align: center;
+        }
+        .nav-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--border-light);
+            color: var(--text-primary);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .nav-btn:hover { background: var(--accent-gold); color: white; border-color: var(--accent-gold); }
+
+        .view-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .view-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--border-light);
+            color: var(--text-muted);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            font-weight: 500;
+        }
+        .view-btn:hover { border-color: var(--accent-gold); }
+        .view-btn.active {
+            background: linear-gradient(135deg, #4CAF50, #45A049);
+            color: white;
+            border-color: #4CAF50;
+        }
+
+        .calendar-container {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+        }
+
+        /* Week View */
+        .week-header {
+            display: grid;
+            grid-template-columns: 60px repeat(7, 1fr);
+            background: rgba(129,199,132,0.1);
+            border-bottom: 1px solid var(--border-light);
+        }
+        .week-header-cell {
+            padding: 1rem 0.5rem;
+            text-align: center;
+            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        .week-header-cell.today {
+            background: var(--accent-gold);
+            color: white;
+            border-radius: 8px;
+            margin: 0.25rem;
+        }
+        .week-header-cell .day-number {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: block;
+        }
+        .week-header-cell.today .day-number { color: white; }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: 60px repeat(7, 1fr);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .time-slot {
+            padding: 0.5rem;
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-light);
+            min-height: 50px;
+        }
+        .day-column {
+            border-left: 1px solid var(--border-light);
+            min-height: 50px;
+            border-bottom: 1px solid var(--border-light);
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .day-column:hover { background: rgba(129,199,132,0.05); }
+
+        .calendar-appointment {
+            background: linear-gradient(135deg, #81C784, #A5D6A7);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            margin: 2px;
+            cursor: pointer;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+        .calendar-appointment:hover { transform: scale(1.02); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+
+        /* Month View */
+        .month-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background: rgba(129,199,132,0.1);
+            border-bottom: 1px solid var(--border-light);
+        }
+        .month-header > div {
+            padding: 1rem;
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+        }
+        .month-day {
+            min-height: 100px;
+            border: 1px solid var(--border-light);
+            padding: 0.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .month-day:hover { background: rgba(129,199,132,0.05); }
+        .month-day.other-month { background: rgba(0,0,0,0.02); }
+        .month-day.other-month .day-num { color: #ccc; }
+        .month-day.today { background: rgba(249,168,37,0.1); }
+        .month-day.today .day-num { 
+            background: var(--accent-gold); 
+            color: white; 
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .day-num {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        .month-appointment {
+            background: linear-gradient(135deg, #81C784, #A5D6A7);
+            color: white;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            margin-bottom: 0.25rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .month-more {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 450px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .modal-header h3 {
+            font-size: 1.25rem;
+            color: var(--text-primary);
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            padding: 0.5rem;
+        }
+        .modal-body { padding: 1.5rem; }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        .form-group label i {
+            margin-right: 0.5rem;
+            color: var(--text-muted);
+        }
+        .form-group .form-input {
+            width: 100%;
+        }
+        .form-group textarea.form-input {
+            resize: vertical;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+        .btn-cancel {
+            background: none;
+            border: 2px solid var(--border-light);
+            color: var(--text-muted);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        .btn-cancel:hover { border-color: var(--text-muted); }
+        .btn-delete {
+            background: #ef5350;
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        .btn-delete:hover { background: #d32f2f; }
+        .btn-save {
+            background: linear-gradient(135deg, #4CAF50, #45A049);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        .btn-save:hover { transform: scale(1.02); }
+
+        /* Calendar Responsive */
+        @media (max-width: 768px) {
+            .calendar-page { padding: 1rem; }
+            .calendar-title { font-size: 1.2rem; min-width: 150px; }
+            .week-header { grid-template-columns: 50px repeat(7, 1fr); }
+            .week-grid { grid-template-columns: 50px repeat(7, 1fr); }
+            .week-header-cell { padding: 0.5rem 0.25rem; font-size: 0.7rem; }
+            .week-header-cell .day-number { font-size: 1rem; }
+            .time-slot { font-size: 0.7rem; padding: 0.25rem; }
+            .calendar-appointment { font-size: 0.65rem; padding: 0.15rem 0.3rem; }
+            .month-day { min-height: 70px; padding: 0.25rem; }
+            .month-appointment { font-size: 0.6rem; }
+            .view-btn { padding: 0.5rem 1rem; font-size: 0.9rem; }
+        }
+
+        /* FATTURAZIONE PAGE */
+        .fatturazione-page {
+            padding: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            overflow-x: hidden;
+        }
+        .fatt-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .fatt-tab {
+            background: var(--card-bg);
+            border: 2px solid var(--border-light);
+            color: var(--text-muted);
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .fatt-tab:hover { border-color: var(--accent-gold); }
+        .fatt-tab.active {
+            background: linear-gradient(135deg, #4CAF50, #45A049);
+            color: white;
+            border-color: #4CAF50;
+        }
+        .fatt-tab .badge {
+            background: var(--accent-gold);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .fatt-tab.active .badge {
+            background: white;
+            color: #4CAF50;
+        }
+
+        .fatt-content {
+            display: none;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+        }
+        .fatt-content.active { display: block; }
+
+        .fatt-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+            min-height: 50px;
+        }
+        .fatt-filters .form-input {
+            min-width: 150px;
+            max-width: 250px;
+            height: 46px;
+        }
+        .btn-action {
+            background: linear-gradient(135deg, var(--accent-gold), #FFCC02);
+            color: #2E7D32;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-action:hover { transform: scale(1.02); }
+        .btn-action:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .sedute-list, .fatture-list, .incassi-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .seduta-item, .fattura-item, .incasso-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            background: rgba(255,255,255,0.7);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            transition: var(--transition);
+        }
+        .seduta-item:hover, .fattura-item:hover, .incasso-item:hover {
+            border-color: var(--accent-gold);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .seduta-check {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: #4CAF50;
+        }
+        .seduta-info, .fattura-info, .incasso-info {
+            flex: 1;
+        }
+        .seduta-paziente, .fattura-numero, .incasso-fattura {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+        .seduta-data, .fattura-paziente, .incasso-paziente {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .seduta-importo, .fattura-importo, .incasso-importo {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+        }
+        .fattura-stato, .incasso-stato {
+            padding: 0.35rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .stato-pagata { background: rgba(76,175,80,0.15); color: #2E7D32; }
+        .stato-da-pagare { background: rgba(249,168,37,0.2); color: #F57C00; }
+        .fattura-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+        .btn-icon:hover { background: rgba(129,199,132,0.2); color: var(--text-primary); }
+
+        .incassi-summary {
+            display: flex;
+            gap: 2rem;
+            margin-left: auto;
+            align-items: center;
+            height: 46px;
+        }
+        .summary-item {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .summary-item span {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.2;
+        }
+        .summary-item strong {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        /* Modal Large */
+        .modal-large {
+            max-width: 700px;
+        }
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        .settings-grid .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* Fattura Preview */
+        .fattura-preview {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+        .fattura-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--text-primary);
+        }
+        .fattura-prof {
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        .fattura-prof strong {
+            font-size: 1.1rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        .fattura-numero-box {
+            text-align: right;
+        }
+        .fattura-numero-box .numero {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .fattura-cliente {
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(129,199,132,0.1);
+            border-radius: 8px;
+        }
+        .fattura-cliente strong {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        .fattura-dettagli {
+            margin-bottom: 2rem;
+        }
+        .fattura-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+        }
+        .fattura-table th, .fattura-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .fattura-table th {
+            background: rgba(129,199,132,0.1);
+            font-weight: 600;
+        }
+        .fattura-table .text-right {
+            text-align: right;
+        }
+        .fattura-totali {
+            margin-left: auto;
+            width: 250px;
+        }
+        .fattura-totali .riga {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        .fattura-totali .riga.totale {
+            font-weight: 700;
+            font-size: 1.2rem;
+            border-bottom: 2px solid var(--text-primary);
+            border-top: 2px solid var(--text-primary);
+            margin-top: 0.5rem;
+            padding-top: 0.75rem;
+        }
+        .fattura-footer {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #ddd;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .fattura-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        /* Fatturazione Responsive */
+        @media (max-width: 768px) {
+            .fatturazione-page { padding: 1rem; }
+            .fatt-tabs { flex-direction: column; }
+            .fatt-tab { justify-content: center; }
+            .fatt-content { padding: 1rem; }
+            .fatt-filters { flex-direction: column; }
+            .fatt-filters .form-input { max-width: 100%; }
+            .seduta-item, .fattura-item, .incasso-item {
+                flex-wrap: wrap;
+            }
+            .seduta-importo, .fattura-importo, .incasso-importo {
+                width: 100%;
+                text-align: right;
+                margin-top: 0.5rem;
+            }
+            .incassi-summary {
+                width: 100%;
+                margin: 1rem 0 0 0;
+                justify-content: space-around;
+                height: auto;
+            }
+            .settings-grid { grid-template-columns: 1fr; }
+            .fattura-header { flex-direction: column; gap: 1rem; }
+            .fattura-numero-box { text-align: left; }
+            .fattura-totali { width: 100%; }
+            .fattura-options { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- HOME PAGE -->
+    <div id="homePage" class="page active">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-leaf"></i>
+                PsicoGest
+            </div>
+            <div class="header-actions">
+                <div class="profile-dropdown">
+                    <div class="profile-btn" onclick="toggleProfileMenu()">
+                        <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#81C784,#A5D6A7);display:flex;align-items:center;justify-content:center;color:white;font-weight:600;" id="profileAvatar">C</div>
+                        <span id="profileName">Cecilia</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="profile-menu" id="profileMenu">
+                        <div class="profile-menu-item" onclick="openSettingsProfessionista()">
+                            <i class="fas fa-cog"></i> Impostazioni
+                        </div>
+                        <div class="profile-menu-divider"></div>
+                        <div class="profile-menu-item" onclick="caricaDaFile()">
+                            <i class="fas fa-folder-open"></i> Carica da file
+                        </div>
+                        <div class="profile-menu-item" onclick="salvaSuFile()">
+                            <i class="fas fa-download"></i> Salva su file
+                        </div>
+                        <div class="profile-menu-divider"></div>
+                        <div class="profile-menu-item" onclick="esciApp()">
+                            <i class="fas fa-sign-out-alt"></i> Esci
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Input nascosto per caricamento file -->
+            <input type="file" id="fileInput" accept=".json" style="display:none;" onchange="handleFileLoad(event)">
+        </header>
+        
+        <main class="main-container">
+            <section class="hero-section">
+                <h1 class="hero-title"><i class="fas fa-heart"></i> Benvenuta nel tuo Studio</h1>
+                <p style="font-size:1.25rem;color:#5D8E68;">Dashboard completa per gestire con serenità la tua attività professionale.</p>
+            </section>
+
+            <section style="background:var(--card-bg);border-radius:var(--radius);padding:3rem;margin-bottom:4rem;box-shadow:var(--shadow);border:1px solid var(--border-light);">
+                <h2 style="font-size:1.75rem;margin-bottom:2.5rem;color:var(--text-primary);text-align:center;">
+                    <i class="fas fa-sun"></i> Panoramica Oggi
+                </h2>
+                <div class="stats-grid">
+                    <div class="stat-card" onclick="goToCalendar()">
+                        <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                        <div class="stat-number" id="statAppuntamentiOggi">0</div>
+                        <div class="stat-label">Appuntamenti Oggi</div>
+                    </div>
+                    <div class="stat-card" onclick="goToPatients()">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <div class="stat-number" id="statPazientiAttivi">0</div>
+                        <div class="stat-label">Pazienti Attivi</div>
+                    </div>
+                    <div class="stat-card" onclick="goToFatturazione()">
+                        <div class="stat-icon"><i class="fas fa-euro-sign"></i></div>
+                        <div class="stat-number" id="statIncassiSettimana">€0</div>
+                        <div class="stat-label">Incassi Settimana</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="quick-actions">
+                <div class="action-card">
+                    <div class="action-icon"><i class="fas fa-users"></i></div>
+                    <h3 style="font-size:1.4rem;font-weight:600;margin-bottom:0.75rem;">Anagrafica Pazienti</h3>
+                    <p style="color:#6B8E70;margin-bottom:2rem;">Gestisci pazienti e appuntamenti</p>
+                    <button class="action-btn" onclick="goToPatients()">Apri Anagrafica</button>
+                </div>
+                <div class="action-card">
+                    <div class="action-icon"><i class="fas fa-calendar-alt"></i></div>
+                    <h3 style="font-size:1.4rem;font-weight:600;margin-bottom:0.75rem;">Calendario</h3>
+                    <p style="color:#6B8E70;margin-bottom:2rem;">Visualizza e gestisci appuntamenti</p>
+                    <button class="action-btn" onclick="goToCalendar()">Apri Calendario</button>
+                </div>
+                <div class="action-card">
+                    <div class="action-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                    <h3 style="font-size:1.4rem;font-weight:600;margin-bottom:0.75rem;">Fatturazione</h3>
+                    <p style="color:#6B8E70;margin-bottom:2rem;">Genera fatture e ricevute</p>
+                    <button class="action-btn" onclick="goToFatturazione()">Apri Fatturazione</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- PATIENTS LIST PAGE -->
+    <div id="patientsPage" class="page">
+        <header class="header">
+            <button class="back-btn" onclick="goToHome()">
+                <i class="fas fa-arrow-left"></i> Home
+            </button>
+            <div class="logo">
+                <i class="fas fa-users"></i>
+                Anagrafica Pazienti
+            </div>
+            <button class="back-btn" style="background:linear-gradient(135deg,#4CAF50,#45A049);border-color:#4CAF50;color:white;" onclick="addNewPatient()">
+                <i class="fas fa-plus"></i> Nuovo Paziente
+            </button>
+        </header>
+
+        <div class="patients-page">
+            <div class="page-header">
+                <h1 class="page-title"><i class="fas fa-user-friends"></i> Pazienti</h1>
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-input" id="patientSearch" placeholder="Cerca per nome o cognome..." oninput="filterPatients()">
+                </div>
+            </div>
+            <div class="patients-grid" id="patientsGrid"></div>
+        </div>
+    </div>
+
+    <!-- PATIENT DETAIL PAGE -->
+    <div id="patientDetailPage" class="page">
+        <header class="header">
+            <button class="back-btn" onclick="goToPatients()">
+                <i class="fas fa-arrow-left"></i> Anagrafica
+            </button>
+            <div class="logo">
+                <i class="fas fa-user-md"></i>
+                Scheda Paziente
+            </div>
+            <button class="back-btn" style="background:#ef5350;border-color:#ef5350;color:white;" onclick="deleteCurrentPatient()">
+                <i class="fas fa-trash"></i> Elimina
+            </button>
+        </header>
+
+        <div class="patient-detail-page">
+            <!-- TABS sopra tutto -->
+            <div class="tabs-nav tabs-centered">
+                <button class="tab-btn active" data-tab="anagrafica" onclick="switchDetailTab(event)"><i class="fas fa-id-card"></i> Anagrafica</button>
+                <button class="tab-btn" data-tab="clinical" onclick="switchDetailTab(event)"><i class="fas fa-notes-medical"></i> Clinica</button>
+                <button class="tab-btn" data-tab="appointments" onclick="switchDetailTab(event)"><i class="fas fa-calendar-alt"></i> Appuntamenti</button>
+            </div>
+
+            <div class="patient-detail-container">
+                <!-- SUMMARY -->
+                <div class="patient-summary" id="patientSummary">
+                    <div class="patient-avatar" id="patientAvatar">A</div>
+                    <div class="patient-name" id="patientName">Caricamento...</div>
+                    <div class="patient-id" id="patientId"></div>
+                    <div class="patient-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Prossimo App.</span>
+                            <span class="meta-value" id="nextAppt">--</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Sedute Totali</span>
+                            <span class="meta-value" id="totalSessions">0</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Ultima Visita</span>
+                            <span class="meta-value" id="lastVisit">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB CONTENTS -->
+                <div>
+
+                    <!-- ANAGRAFICA TAB -->
+                    <div id="anagrafica-tab" class="tab-content active">
+                        <div class="section-grid">
+                            <div class="clinical-section">
+                                <div class="section-title"><i class="fas fa-user"></i> Dati Personali</div>
+                                <div class="form-row">
+                                    <div style="flex:1;">
+                                        <label style="display:block;margin-bottom:0.5rem;color:var(--text-muted);font-size:0.9rem;">Nome</label>
+                                        <input type="text" id="editNome" class="form-input" style="width:100%;" placeholder="Nome">
+                                    </div>
+                                    <div style="flex:1;">
+                                        <label style="display:block;margin-bottom:0.5rem;color:var(--text-muted);font-size:0.9rem;">Cognome</label>
+                                        <input type="text" id="editCognome" class="form-input" style="width:100%;" placeholder="Cognome">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div style="flex:1;">
+                                        <label style="display:block;margin-bottom:0.5rem;color:var(--text-muted);font-size:0.9rem;">Data di Nascita</label>
+                                        <input type="date" id="editBirthdate" class="form-input" style="width:100%;">
+                                    </div>
+                                    <div style="flex:1;">
+                                        <label style="display:block;margin-bottom:0.5rem;color:var(--text-muted);font-size:0.9rem;">Codice Fiscale</label>
+                                        <input type="text" id="editCodiceFiscale" class="form-input" style="width:100%;" placeholder="RSSMRA80A01H501Z" maxlength="16">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="clinical-section">
+                                <div class="section-title"><i class="fas fa-map-marker-alt"></i> Indirizzo</div>
+                                <div class="form-row">
+                                    <div style="flex:2;">
+                                        <label style="display:block;margin-bottom:0.5rem;color:var(--text-muted);font-size:0.9rem;">Via/Piazza</label>
+                                        <input type="text" id="editIndirizzo" class="form-input" style="width:100%;" placeholder="Via Roma, 1">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div style="flex:2;">
+                                        <label style="display:block;margin-bottom:0.5rem;color:var(--text-muted);font-size:0.9rem;">Città</label>
+                                        <input type="text" id="editCitta" class="form-input" style="width:100%;" placeholder="Milano">
+                                    </div>
+                                    <div style="flex:1;">
+                                        <label style="display:block;margin-bottom:0.5rem;color:var(--text-muted);font-size:0.9rem;">CAP</label>
+                                        <input type="text" id="editCAP" class="form-input" style="width:100%;" placeholder="20100" maxlength="5">
+                                    </div>
+                                    <div style="flex:1;">
+                                        <label style="display:block;margin-bottom:0.5rem;color:var(--text-muted);font-size:0.9rem;">Prov.</label>
+                                        <input type="text" id="editProvincia" class="form-input" style="width:100%;" placeholder="MI" maxlength="2">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="clinical-section">
+                                <div class="section-title"><i class="fas fa-phone"></i> Contatti</div>
+                                <div class="form-row">
+                                    <div style="flex:1;">
+                                        <label style="display:block;margin-bottom:0.5rem;color:var(--text-muted);font-size:0.9rem;">Telefono</label>
+                                        <input type="tel" id="editTelefono" class="form-input" style="width:100%;" placeholder="+39 333 1234567">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div style="flex:1;">
+                                        <label style="display:block;margin-bottom:0.5rem;color:var(--text-muted);font-size:0.9rem;">Email</label>
+                                        <input type="email" id="editEmail" class="form-input" style="width:100%;" placeholder="email@esempio.it">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="clinical-section">
+                                <div class="section-title"><i class="fas fa-euro-sign"></i> Tariffa</div>
+                                <div class="form-row">
+                                    <div style="flex:1;">
+                                        <label style="display:block;margin-bottom:0.5rem;color:var(--text-muted);font-size:0.9rem;">Tariffa Seduta (€)</label>
+                                        <input type="number" id="editTariffa" class="form-input" style="width:100%;" placeholder="70" min="0" step="5">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CLINICAL TAB -->
+                    <div id="clinical-tab" class="tab-content">
+                        <div class="section-grid">
+                            <div class="clinical-section">
+                                <div class="section-title"><i class="fas fa-clipboard-list"></i> Anamnesi</div>
+                                <div id="anamnesi" class="clinical-text" contenteditable="true" data-placeholder="Clicca per modificare..."></div>
+                            </div>
+                            <div class="clinical-section">
+                                <div class="section-title"><i class="fas fa-stethoscope"></i> Diagnosi</div>
+                                <div id="diagnosi" class="clinical-text" contenteditable="true" data-placeholder="Clicca per modificare..."></div>
+                            </div>
+                            <div class="clinical-section">
+                                <div class="section-title"><i class="fas fa-chart-line"></i> Prognosi</div>
+                                <div id="prognosi" class="clinical-text" contenteditable="true" data-placeholder="Clicca per modificare..."></div>
+                            </div>
+                            <div class="clinical-section">
+                                <div class="section-title"><i class="fas fa-tasks"></i> Follow-up</div>
+                                <div id="followup" class="clinical-text" contenteditable="true" data-placeholder="Clicca per modificare..."></div>
+                            </div>
+                        </div>
+                        <div class="clinical-section" style="margin-top:1.5rem;">
+                            <div class="section-title"><i class="fas fa-file-alt"></i> Note Cliniche</div>
+                            <textarea id="notes" rows="6" placeholder="Cartella clinica personalizzabile..." style="width:100%;padding:1.25rem;border:2px solid var(--border-light);border-radius:12px;font-family:inherit;resize:vertical;font-size:1rem;"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- APPOINTMENTS TAB -->
+                    <div id="appointments-tab" class="tab-content">
+                        <div id="apptList" class="appt-list"></div>
+                        <div class="new-appt-form">
+                            <div class="form-row">
+                                <input id="newApptDate" type="datetime-local" class="form-input" required>
+                                <button class="form-btn" onclick="addAppointment()"><i class="fas fa-plus"></i> Aggiungi</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CALENDAR PAGE -->
+    <div id="calendarPage" class="page">
+        <header class="header">
+            <button class="back-btn" onclick="goToHome()">
+                <i class="fas fa-arrow-left"></i> Home
+            </button>
+            <div class="logo">
+                <i class="fas fa-calendar-alt"></i>
+                Calendario
+            </div>
+            <div class="header-actions">
+                <button class="back-btn" onclick="goToToday()">
+                    <i class="fas fa-calendar-day"></i> Oggi
+                </button>
+            </div>
+        </header>
+
+        <div class="calendar-page">
+            <!-- Calendar Navigation -->
+            <div class="calendar-nav">
+                <button class="nav-btn" onclick="navigateCalendar(-1)">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <h2 class="calendar-title" id="calendarTitle">Dicembre 2025</h2>
+                <button class="nav-btn" onclick="navigateCalendar(1)">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <!-- View Toggle -->
+            <div class="view-toggle">
+                <button class="view-btn active" id="weekViewBtn" onclick="setCalendarView('week')">
+                    <i class="fas fa-calendar-week"></i> Settimana
+                </button>
+                <button class="view-btn" id="monthViewBtn" onclick="setCalendarView('month')">
+                    <i class="fas fa-calendar"></i> Mese
+                </button>
+            </div>
+
+            <!-- Week View -->
+            <div class="calendar-container" id="weekView">
+                <div class="week-header" id="weekHeader"></div>
+                <div class="week-grid" id="weekGrid"></div>
+            </div>
+
+            <!-- Month View -->
+            <div class="calendar-container" id="monthView" style="display:none;">
+                <div class="month-header">
+                    <div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div>Dom</div>
+                </div>
+                <div class="month-grid" id="monthGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Modal -->
+    <div class="modal-overlay" id="appointmentModal" onclick="closeAppointmentModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="modalTitle">Nuovo Appuntamento</h3>
+                <button class="modal-close" onclick="closeAppointmentModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Paziente</label>
+                    <select id="modalPatient" class="form-input">
+                        <option value="">-- Seleziona paziente --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-calendar"></i> Data</label>
+                    <input type="date" id="modalDate" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-clock"></i> Ora</label>
+                    <input type="time" id="modalTime" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-hourglass-half"></i> Durata</label>
+                    <select id="modalDuration" class="form-input">
+                        <option value="30">30 minuti</option>
+                        <option value="45">45 minuti</option>
+                        <option value="60" selected>1 ora</option>
+                        <option value="90">1 ora 30 min</option>
+                        <option value="120">2 ore</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-sticky-note"></i> Note</label>
+                    <textarea id="modalNotes" class="form-input" rows="3" placeholder="Note appuntamento..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeAppointmentModal()">Annulla</button>
+                <button class="btn-delete" id="btnDeleteAppt" onclick="deleteAppointmentFromModal()" style="display:none;">
+                    <i class="fas fa-trash"></i> Elimina
+                </button>
+                <button class="btn-save" onclick="saveAppointmentFromModal()">
+                    <i class="fas fa-check"></i> Salva
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FATTURAZIONE PAGE -->
+    <div id="fatturazionePage" class="page">
+        <header class="header">
+            <button class="back-btn" onclick="goToHome()">
+                <i class="fas fa-arrow-left"></i> Home
+            </button>
+            <div class="logo">
+                <i class="fas fa-file-invoice-dollar"></i>
+                Fatturazione
+            </div>
+            <div style="width:150px;"></div>
+        </header>
+
+        <div class="fatturazione-page">
+            <!-- Tabs Fatturazione -->
+            <div class="fatt-tabs">
+                <button class="fatt-tab active" onclick="switchFattTab('sedute')">
+                    <i class="fas fa-clipboard-list"></i> Sedute da Fatturare
+                    <span class="badge" id="badgeDaFatturare">0</span>
+                </button>
+                <button class="fatt-tab" onclick="switchFattTab('fatture')">
+                    <i class="fas fa-file-invoice"></i> Fatture Emesse
+                </button>
+                <button class="fatt-tab" onclick="switchFattTab('incassi')">
+                    <i class="fas fa-euro-sign"></i> Registro Incassi
+                </button>
+            </div>
+
+            <!-- Tab: Sedute da Fatturare -->
+            <div id="sedute-tab" class="fatt-content active">
+                <div class="fatt-filters">
+                    <select id="filterPazienteFatt" class="form-input" onchange="renderSeduteDaFatturare()">
+                        <option value="">Tutti i pazienti</option>
+                    </select>
+                    <select id="filterPeriodo" class="form-input" onchange="renderSeduteDaFatturare()">
+                        <option value="all">Tutto</option>
+                        <option value="month">Questo mese</option>
+                        <option value="lastmonth">Mese scorso</option>
+                        <option value="year">Quest'anno</option>
+                    </select>
+                    <button class="btn-action" onclick="emettifatturaSelezionate()" id="btnEmettiFattura" disabled>
+                        <i class="fas fa-file-invoice"></i> Emetti Fattura
+                    </button>
+                </div>
+                <div class="sedute-list" id="seduteDaFatturareList"></div>
+            </div>
+
+            <!-- Tab: Fatture Emesse -->
+            <div id="fatture-tab" class="fatt-content">
+                <div class="fatt-filters">
+                    <select id="filterAnnoFatture" class="form-input" onchange="renderFattureEmesse()">
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                    </select>
+                    <input type="text" id="searchFattura" class="form-input" placeholder="Cerca per numero o paziente..." oninput="renderFattureEmesse()">
+                </div>
+                <div class="fatture-list" id="fattureEmesseList"></div>
+            </div>
+
+            <!-- Tab: Registro Incassi -->
+            <div id="incassi-tab" class="fatt-content">
+                <div class="fatt-filters">
+                    <select id="filterMeseIncassi" class="form-input" onchange="renderRegistroIncassi()">
+                        <option value="">Tutti</option>
+                        <option value="01">Gennaio</option>
+                        <option value="02">Febbraio</option>
+                        <option value="03">Marzo</option>
+                        <option value="04">Aprile</option>
+                        <option value="05">Maggio</option>
+                        <option value="06">Giugno</option>
+                        <option value="07">Luglio</option>
+                        <option value="08">Agosto</option>
+                        <option value="09">Settembre</option>
+                        <option value="10">Ottobre</option>
+                        <option value="11">Novembre</option>
+                        <option value="12">Dicembre</option>
+                    </select>
+                    <div class="incassi-summary" id="incassiSummary">
+                        <div class="summary-item">
+                            <span>Totale Incassato</span>
+                            <strong id="totaleIncassato">€0</strong>
+                        </div>
+                        <div class="summary-item">
+                            <span>Da Incassare</span>
+                            <strong id="totaleDaIncassare">€0</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="incassi-list" id="registroIncassiList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Impostazioni Professionista -->
+    <div class="modal-overlay" id="settingsModal" onclick="closeSettingsModal(event)">
+        <div class="modal-content modal-large" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-md"></i> Dati Professionista</h3>
+                <button class="modal-close" onclick="closeSettingsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-grid">
+                    <div class="form-group">
+                        <label>Nome e Cognome</label>
+                        <input type="text" id="profNome" class="form-input" placeholder="Dott.ssa Cecilia Rossi">
+                    </div>
+                    <div class="form-group">
+                        <label>Titolo/Qualifica</label>
+                        <input type="text" id="profTitolo" class="form-input" placeholder="Psicologa - Psicoterapeuta">
+                    </div>
+                    <div class="form-group">
+                        <label>Codice Fiscale</label>
+                        <input type="text" id="profCF" class="form-input" placeholder="RSSCLL80A41H501Z" maxlength="16">
+                    </div>
+                    <div class="form-group">
+                        <label>Partita IVA</label>
+                        <input type="text" id="profPIVA" class="form-input" placeholder="12345678901" maxlength="11">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Indirizzo Studio</label>
+                        <input type="text" id="profIndirizzo" class="form-input" placeholder="Via Roma 1, 20100 Milano (MI)">
+                    </div>
+                    <div class="form-group">
+                        <label>N. Iscrizione Albo</label>
+                        <input type="text" id="profAlbo" class="form-input" placeholder="Albo Psicologi Lombardia n. 12345">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="profEmail" class="form-input" placeholder="cecilia@studio.it">
+                    </div>
+                    <div class="form-group">
+                        <label>Telefono</label>
+                        <input type="tel" id="profTelefono" class="form-input" placeholder="+39 333 1234567">
+                    </div>
+                    <div class="form-group">
+                        <label>IBAN</label>
+                        <input type="text" id="profIBAN" class="form-input" placeholder="IT00X0000000000000000000000">
+                    </div>
+                    <div class="form-group full-width">
+                        <label><input type="checkbox" id="profBollo"> Applica bollo €2 per importi > €77,47</label>
+                    </div>
+                    <div class="form-group full-width">
+                        <label><input type="checkbox" id="profENPAP"> Applica contributo ENPAP 2%</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeSettingsModal()">Annulla</button>
+                <button class="btn-save" onclick="saveSettingsProfessionista()">
+                    <i class="fas fa-check"></i> Salva
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nuova Fattura -->
+    <div class="modal-overlay" id="fatturaModal" onclick="closeFatturaModal(event)">
+        <div class="modal-content modal-large" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-invoice"></i> <span id="fatturaModalTitle">Nuova Fattura</span></h3>
+                <button class="modal-close" onclick="closeFatturaModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="fattura-preview" id="fatturaPreview">
+                    <!-- Preview fattura generata dinamicamente -->
+                </div>
+                <div class="fattura-options">
+                    <div class="form-group">
+                        <label>Data Fattura</label>
+                        <input type="date" id="fatturaData" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Metodo Pagamento</label>
+                        <select id="fatturaMetodo" class="form-input">
+                            <option value="bonifico">Bonifico Bancario</option>
+                            <option value="contanti">Contanti</option>
+                            <option value="carta">Carta di Credito/Debito</option>
+                            <option value="satispay">Satispay</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Stato Pagamento</label>
+                        <select id="fatturaPagamento" class="form-input">
+                            <option value="pagata">Già pagata</option>
+                            <option value="da_pagare">Da pagare</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="dataPagamentoGroup">
+                        <label>Data Pagamento</label>
+                        <input type="date" id="fatturaDataPagamento" class="form-input">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeFatturaModal()">Annulla</button>
+                <button class="btn-save" onclick="salvaFattura()">
+                    <i class="fas fa-check"></i> Salva Fattura
+                </button>
+                <button class="btn-action" onclick="salvaEStampaFattura()">
+                    <i class="fas fa-print"></i> Salva e Stampa PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Dettaglio Fattura -->
+    <div class="modal-overlay" id="dettaglioFatturaModal" onclick="closeDettaglioFatturaModal(event)">
+        <div class="modal-content modal-large" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-invoice"></i> Fattura <span id="dettaglioNumeroFattura"></span></h3>
+                <button class="modal-close" onclick="closeDettaglioFatturaModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="fattura-preview" id="dettaglioFatturaPreview"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeDettaglioFatturaModal()">Chiudi</button>
+                <button class="btn-delete" onclick="eliminaFattura()">
+                    <i class="fas fa-trash"></i> Elimina
+                </button>
+                <button class="btn-action" onclick="stampaFatturaCorrente()">
+                    <i class="fas fa-print"></i> Stampa PDF
+                </button>
+                <button class="btn-save" onclick="togglePagamentoFattura()" id="btnTogglePagamento">
+                    <i class="fas fa-euro-sign"></i> Segna Pagata
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================
+        // DATA STORAGE
+        // =====================
+        const PATIENTS_KEY = 'psicogest-patients-v3';
+        let patients = JSON.parse(localStorage.getItem(PATIENTS_KEY)) || [];
+        let currentPatient = null;
+
+        function savePatients() {
+            localStorage.setItem(PATIENTS_KEY, JSON.stringify(patients));
+        }
+
+        // =====================
+        // NAVIGATION
+        // =====================
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function goToHome() { 
+            showPage('homePage'); 
+            updateHomeStats();
+        }
+
+        function goToPatients() { 
+            showPage('patientsPage'); 
+            renderPatients(); 
+        }
+
+        function goToCalendar() {
+            showPage('calendarPage');
+            renderCalendar();
+        }
+
+        function goToFatturazione() {
+            showPage('fatturazionePage');
+            loadPazientiFatturaFilter();
+            renderSeduteDaFatturare();
+        }
+
+        // =====================
+        // FATTURAZIONE
+        // =====================
+        const SETTINGS_KEY = 'psicogest-settings-v1';
+        const FATTURE_KEY = 'psicogest-fatture-v1';
+        
+        let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {
+            nome: '',
+            titolo: 'Psicologa - Psicoterapeuta',
+            cf: '',
+            piva: '',
+            indirizzo: '',
+            albo: '',
+            email: '',
+            telefono: '',
+            iban: '',
+            applicaBollo: true,
+            applicaENPAP: true
+        };
+        
+        let fatture = JSON.parse(localStorage.getItem(FATTURE_KEY)) || [];
+        let selectedSedute = [];
+        let currentFattura = null;
+
+        function saveSettings() {
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        }
+
+        function saveFatture() {
+            localStorage.setItem(FATTURE_KEY, JSON.stringify(fatture));
+        }
+
+        // Tab switching
+        function switchFattTab(tab) {
+            document.querySelectorAll('.fatt-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.fatt-content').forEach(c => c.classList.remove('active'));
+            document.querySelector(`.fatt-tab[onclick="switchFattTab('${tab}')"]`).classList.add('active');
+            document.getElementById(tab + '-tab').classList.add('active');
+
+            if (tab === 'sedute') renderSeduteDaFatturare();
+            else if (tab === 'fatture') renderFattureEmesse();
+            else if (tab === 'incassi') renderRegistroIncassi();
+        }
+
+        // Settings Modal
+        function openSettingsProfessionista() {
+            document.getElementById('profNome').value = settings.nome || '';
+            document.getElementById('profTitolo').value = settings.titolo || '';
+            document.getElementById('profCF').value = settings.cf || '';
+            document.getElementById('profPIVA').value = settings.piva || '';
+            document.getElementById('profIndirizzo').value = settings.indirizzo || '';
+            document.getElementById('profAlbo').value = settings.albo || '';
+            document.getElementById('profEmail').value = settings.email || '';
+            document.getElementById('profTelefono').value = settings.telefono || '';
+            document.getElementById('profIBAN').value = settings.iban || '';
+            document.getElementById('profBollo').checked = settings.applicaBollo !== false;
+            document.getElementById('profENPAP').checked = settings.applicaENPAP !== false;
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        function closeSettingsModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        function saveSettingsProfessionista() {
+            settings.nome = document.getElementById('profNome').value;
+            settings.titolo = document.getElementById('profTitolo').value;
+            settings.cf = document.getElementById('profCF').value.toUpperCase();
+            settings.piva = document.getElementById('profPIVA').value;
+            settings.indirizzo = document.getElementById('profIndirizzo').value;
+            settings.albo = document.getElementById('profAlbo').value;
+            settings.email = document.getElementById('profEmail').value;
+            settings.telefono = document.getElementById('profTelefono').value;
+            settings.iban = document.getElementById('profIBAN').value;
+            settings.applicaBollo = document.getElementById('profBollo').checked;
+            settings.applicaENPAP = document.getElementById('profENPAP').checked;
+            saveSettings();
+            updateProfileDisplay();
+            closeSettingsModal();
+            alert('Impostazioni salvate!');
+        }
+
+        // Sedute da Fatturare
+        function loadPazientiFatturaFilter() {
+            const select = document.getElementById('filterPazienteFatt');
+            select.innerHTML = '<option value="">Tutti i pazienti</option>';
+            patients.sort((a, b) => {
+                const nameA = `${a.cognome || ''} ${a.nome || ''}`.toLowerCase();
+                const nameB = `${b.cognome || ''} ${b.nome || ''}`.toLowerCase();
+                return nameA.localeCompare(nameB);
+            }).forEach(p => {
+                select.innerHTML += `<option value="${p.id}">${p.cognome} ${p.nome}</option>`;
+            });
+        }
+
+        function getSeduteDaFatturare() {
+            const sedute = [];
+            const now = new Date();
+            
+            patients.forEach(patient => {
+                (patient.appointments || []).forEach((appt, idx) => {
+                    const datetime = appt.datetime || appt;
+                    const apptDate = new Date(datetime);
+                    
+                    // Solo sedute passate e non ancora fatturate
+                    if (apptDate < now && !appt.fatturata) {
+                        sedute.push({
+                            patientId: patient.id,
+                            patientName: `${patient.cognome || ''} ${patient.nome || ''}`.trim(),
+                            appointmentIndex: idx,
+                            datetime: datetime,
+                            tariffa: patient.tariffa || 70,
+                            duration: appt.duration || 60
+                        });
+                    }
+                });
+            });
+            
+            return sedute.sort((a, b) => new Date(b.datetime) - new Date(a.datetime));
+        }
+
+        function renderSeduteDaFatturare() {
+            let sedute = getSeduteDaFatturare();
+            const filterPaziente = document.getElementById('filterPazienteFatt').value;
+            const filterPeriodo = document.getElementById('filterPeriodo').value;
+
+            // Filtra per paziente
+            if (filterPaziente) {
+                sedute = sedute.filter(s => s.patientId === filterPaziente);
+            }
+
+            // Filtra per periodo
+            const now = new Date();
+            if (filterPeriodo === 'month') {
+                sedute = sedute.filter(s => {
+                    const d = new Date(s.datetime);
+                    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+                });
+            } else if (filterPeriodo === 'lastmonth') {
+                const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                sedute = sedute.filter(s => {
+                    const d = new Date(s.datetime);
+                    return d.getMonth() === lastMonth.getMonth() && d.getFullYear() === lastMonth.getFullYear();
+                });
+            } else if (filterPeriodo === 'year') {
+                sedute = sedute.filter(s => new Date(s.datetime).getFullYear() === now.getFullYear());
+            }
+
+            // Update badge
+            document.getElementById('badgeDaFatturare').textContent = sedute.length;
+
+            const list = document.getElementById('seduteDaFatturareList');
+            if (sedute.length === 0) {
+                list.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i><p>Nessuna seduta da fatturare</p></div>';
+                return;
+            }
+
+            list.innerHTML = sedute.map(s => `
+                <div class="seduta-item">
+                    <input type="checkbox" class="seduta-check" value="${s.patientId}|${s.appointmentIndex}" onchange="toggleSedutaSelection(this)">
+                    <div class="seduta-info">
+                        <div class="seduta-paziente">${s.patientName}</div>
+                        <div class="seduta-data">
+                            <i class="fas fa-calendar"></i> ${new Date(s.datetime).toLocaleDateString('it-IT')} 
+                            <i class="fas fa-clock" style="margin-left:0.5rem;"></i> ${new Date(s.datetime).toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'})}
+                            - ${s.duration} min
+                        </div>
+                    </div>
+                    <div class="seduta-importo">€${s.tariffa.toFixed(2)}</div>
+                </div>
+            `).join('');
+
+            selectedSedute = [];
+            updateEmettiFatturaBtn();
+        }
+
+        function toggleSedutaSelection(checkbox) {
+            const value = checkbox.value;
+            if (checkbox.checked) {
+                selectedSedute.push(value);
+            } else {
+                selectedSedute = selectedSedute.filter(s => s !== value);
+            }
+            updateEmettiFatturaBtn();
+        }
+
+        function updateEmettiFatturaBtn() {
+            const btn = document.getElementById('btnEmettiFattura');
+            btn.disabled = selectedSedute.length === 0;
+            
+            // Verifica che tutte le sedute selezionate siano dello stesso paziente
+            if (selectedSedute.length > 1) {
+                const patients = [...new Set(selectedSedute.map(s => s.split('|')[0]))];
+                if (patients.length > 1) {
+                    btn.disabled = true;
+                    btn.title = 'Seleziona sedute dello stesso paziente';
+                }
+            }
+        }
+
+        function emettifatturaSelezionate() {
+            if (selectedSedute.length === 0) return;
+
+            // Verifica stesso paziente
+            const patientIds = [...new Set(selectedSedute.map(s => s.split('|')[0]))];
+            if (patientIds.length > 1) {
+                alert('Seleziona sedute dello stesso paziente per emettere una fattura');
+                return;
+            }
+
+            const patientId = patientIds[0];
+            const patient = patients.find(p => p.id === patientId);
+            if (!patient) return;
+
+            // Raccogli le sedute selezionate
+            const seduteData = selectedSedute.map(s => {
+                const [pId, apptIdx] = s.split('|');
+                const appt = patient.appointments[parseInt(apptIdx)];
+                return {
+                    index: parseInt(apptIdx),
+                    datetime: appt.datetime || appt,
+                    tariffa: patient.tariffa || 70,
+                    duration: appt.duration || 60
+                };
+            });
+
+            openFatturaModal(patient, seduteData);
+        }
+
+        // Fattura Modal
+        function openFatturaModal(patient, seduteData) {
+            document.getElementById('fatturaModalTitle').textContent = 'Nuova Fattura';
+            
+            // Calcola prossimo numero fattura
+            const anno = new Date().getFullYear();
+            const fattureAnno = fatture.filter(f => f.anno === anno);
+            const prossimoNumero = fattureAnno.length > 0 ? Math.max(...fattureAnno.map(f => f.numero)) + 1 : 1;
+
+            // Calcola totali
+            const imponibile = seduteData.reduce((sum, s) => sum + s.tariffa, 0);
+            const enpap = settings.applicaENPAP ? imponibile * 0.02 : 0;
+            const totaleConEnpap = imponibile + enpap;
+            const bollo = (settings.applicaBollo && totaleConEnpap > 77.47) ? 2 : 0;
+            const totale = totaleConEnpap + bollo;
+
+            // Genera preview
+            const preview = document.getElementById('fatturaPreview');
+            preview.innerHTML = generateFatturaHTML({
+                numero: prossimoNumero,
+                anno: anno,
+                data: new Date().toLocaleDateString('it-IT'),
+                patient: patient,
+                sedute: seduteData,
+                imponibile: imponibile,
+                enpap: enpap,
+                bollo: bollo,
+                totale: totale
+            });
+
+            // Imposta data di default
+            document.getElementById('fatturaData').value = new Date().toISOString().split('T')[0];
+            document.getElementById('fatturaDataPagamento').value = new Date().toISOString().split('T')[0];
+            document.getElementById('fatturaMetodo').value = 'bonifico';
+            document.getElementById('fatturaPagamento').value = 'pagata';
+
+            // Salva dati per dopo
+            currentFattura = {
+                numero: prossimoNumero,
+                anno: anno,
+                patientId: patient.id,
+                patientName: `${patient.cognome || ''} ${patient.nome || ''}`.trim(),
+                patientCF: patient.codiceFiscale || '',
+                patientIndirizzo: `${patient.indirizzo || ''}, ${patient.cap || ''} ${patient.citta || ''} (${patient.provincia || ''})`,
+                sedute: seduteData,
+                imponibile: imponibile,
+                enpap: enpap,
+                bollo: bollo,
+                totale: totale
+            };
+
+            document.getElementById('fatturaModal').classList.add('active');
+        }
+
+        function generateFatturaHTML(data) {
+            const seduteRows = data.sedute.map(s => `
+                <tr>
+                    <td>Seduta di psicoterapia del ${new Date(s.datetime).toLocaleDateString('it-IT')}</td>
+                    <td class="text-right">1</td>
+                    <td class="text-right">€${s.tariffa.toFixed(2)}</td>
+                    <td class="text-right">€${s.tariffa.toFixed(2)}</td>
+                </tr>
+            `).join('');
+
+            return `
+                <div class="fattura-header">
+                    <div class="fattura-prof">
+                        <strong>${settings.nome || 'Nome Professionista'}</strong>
+                        ${settings.titolo || ''}<br>
+                        ${settings.indirizzo || ''}<br>
+                        P.IVA: ${settings.piva || '___________'} - C.F.: ${settings.cf || '___________'}<br>
+                        ${settings.albo || ''}<br>
+                        ${settings.email || ''} - ${settings.telefono || ''}
+                    </div>
+                    <div class="fattura-numero-box">
+                        <div class="numero">Fattura n. ${data.numero}/${data.anno}</div>
+                        <div>Data: ${data.data}</div>
+                    </div>
+                </div>
+                <div class="fattura-cliente">
+                    <strong>Cliente:</strong>
+                    ${data.patient.cognome || ''} ${data.patient.nome || ''}<br>
+                    C.F.: ${data.patient.codiceFiscale || '________________'}<br>
+                    ${data.patient.indirizzo || ''}, ${data.patient.cap || ''} ${data.patient.citta || ''} (${data.patient.provincia || ''})
+                </div>
+                <div class="fattura-dettagli">
+                    <table class="fattura-table">
+                        <thead>
+                            <tr>
+                                <th>Descrizione</th>
+                                <th class="text-right">Qta</th>
+                                <th class="text-right">Prezzo</th>
+                                <th class="text-right">Importo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${seduteRows}
+                        </tbody>
+                    </table>
+                    <div class="fattura-totali">
+                        <div class="riga">
+                            <span>Imponibile:</span>
+                            <span>€${data.imponibile.toFixed(2)}</span>
+                        </div>
+                        ${data.enpap > 0 ? `
+                        <div class="riga">
+                            <span>Contributo ENPAP 2%:</span>
+                            <span>€${data.enpap.toFixed(2)}</span>
+                        </div>
+                        ` : ''}
+                        ${data.bollo > 0 ? `
+                        <div class="riga">
+                            <span>Bollo:</span>
+                            <span>€${data.bollo.toFixed(2)}</span>
+                        </div>
+                        ` : ''}
+                        <div class="riga totale">
+                            <span>TOTALE:</span>
+                            <span>€${data.totale.toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="fattura-footer">
+                    <p><strong>Modalità di pagamento:</strong> Bonifico bancario - IBAN: ${settings.iban || '___________________________'}</p>
+                    <p>Operazione effettuata ai sensi dell'art. 1, commi da 54 a 89, Legge n. 190/2014 - Regime Forfettario.<br>
+                    Operazione senza applicazione dell'IVA ai sensi dell'art. 1, comma 58, Legge n. 190/2014.</p>
+                </div>
+            `;
+        }
+
+        function closeFatturaModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('fatturaModal').classList.remove('active');
+            currentFattura = null;
+        }
+
+        function salvaFattura() {
+            if (!currentFattura) return;
+
+            const dataFattura = document.getElementById('fatturaData').value;
+            const metodo = document.getElementById('fatturaMetodo').value;
+            const statoPagamento = document.getElementById('fatturaPagamento').value;
+            const dataPagamento = document.getElementById('fatturaDataPagamento').value;
+
+            // Crea record fattura
+            const fattura = {
+                id: 'f' + Date.now(),
+                numero: currentFattura.numero,
+                anno: currentFattura.anno,
+                data: dataFattura,
+                patientId: currentFattura.patientId,
+                patientName: currentFattura.patientName,
+                patientCF: currentFattura.patientCF,
+                patientIndirizzo: currentFattura.patientIndirizzo,
+                sedute: currentFattura.sedute,
+                imponibile: currentFattura.imponibile,
+                enpap: currentFattura.enpap,
+                bollo: currentFattura.bollo,
+                totale: currentFattura.totale,
+                metodoPagamento: metodo,
+                pagata: statoPagamento === 'pagata',
+                dataPagamento: statoPagamento === 'pagata' ? dataPagamento : null,
+                createdAt: new Date().toISOString()
+            };
+
+            fatture.push(fattura);
+            saveFatture();
+
+            // Segna le sedute come fatturate
+            const patientIndex = patients.findIndex(p => p.id === currentFattura.patientId);
+            if (patientIndex !== -1) {
+                currentFattura.sedute.forEach(s => {
+                    if (patients[patientIndex].appointments[s.index]) {
+                        if (typeof patients[patientIndex].appointments[s.index] === 'string') {
+                            // Converti in oggetto
+                            patients[patientIndex].appointments[s.index] = {
+                                datetime: patients[patientIndex].appointments[s.index],
+                                duration: 60,
+                                fatturata: true,
+                                fatturaId: fattura.id
+                            };
+                        } else {
+                            patients[patientIndex].appointments[s.index].fatturata = true;
+                            patients[patientIndex].appointments[s.index].fatturaId = fattura.id;
+                        }
+                    }
+                });
+                savePatients();
+            }
+
+            closeFatturaModal();
+            selectedSedute = [];
+            renderSeduteDaFatturare();
+            alert(`Fattura n. ${fattura.numero}/${fattura.anno} salvata!`);
+        }
+
+        function salvaEStampaFattura() {
+            salvaFattura();
+            // Stampa l'ultima fattura creata
+            const ultimaFattura = fatture[fatture.length - 1];
+            if (ultimaFattura) {
+                stampaFattura(ultimaFattura);
+            }
+        }
+
+        // Fatture Emesse
+        function renderFattureEmesse() {
+            const anno = document.getElementById('filterAnnoFatture').value;
+            const search = document.getElementById('searchFattura').value.toLowerCase();
+
+            let fattureFiltered = fatture.filter(f => f.anno === parseInt(anno));
+            
+            if (search) {
+                fattureFiltered = fattureFiltered.filter(f => 
+                    f.numero.toString().includes(search) ||
+                    f.patientName.toLowerCase().includes(search)
+                );
+            }
+
+            fattureFiltered.sort((a, b) => b.numero - a.numero);
+
+            const list = document.getElementById('fattureEmesseList');
+            if (fattureFiltered.length === 0) {
+                list.innerHTML = '<div class="empty-state"><i class="fas fa-file-invoice"></i><p>Nessuna fattura trovata</p></div>';
+                return;
+            }
+
+            list.innerHTML = fattureFiltered.map(f => `
+                <div class="fattura-item" onclick="openDettaglioFattura('${f.id}')">
+                    <div class="fattura-info">
+                        <div class="fattura-numero">Fattura n. ${f.numero}/${f.anno}</div>
+                        <div class="fattura-paziente">
+                            <i class="fas fa-user"></i> ${f.patientName} - 
+                            <i class="fas fa-calendar"></i> ${new Date(f.data).toLocaleDateString('it-IT')}
+                        </div>
+                    </div>
+                    <div class="fattura-stato ${f.pagata ? 'stato-pagata' : 'stato-da-pagare'}">
+                        ${f.pagata ? '<i class="fas fa-check"></i> Pagata' : '<i class="fas fa-clock"></i> Da pagare'}
+                    </div>
+                    <div class="fattura-importo">€${f.totale.toFixed(2)}</div>
+                </div>
+            `).join('');
+        }
+
+        function openDettaglioFattura(fatturaId) {
+            const fattura = fatture.find(f => f.id === fatturaId);
+            if (!fattura) return;
+
+            currentFattura = fattura;
+
+            document.getElementById('dettaglioNumeroFattura').textContent = `n. ${fattura.numero}/${fattura.anno}`;
+            
+            const patient = patients.find(p => p.id === fattura.patientId) || {
+                nome: fattura.patientName.split(' ').slice(1).join(' '),
+                cognome: fattura.patientName.split(' ')[0],
+                codiceFiscale: fattura.patientCF,
+                indirizzo: '',
+                cap: '',
+                citta: '',
+                provincia: ''
+            };
+
+            document.getElementById('dettaglioFatturaPreview').innerHTML = generateFatturaHTML({
+                numero: fattura.numero,
+                anno: fattura.anno,
+                data: new Date(fattura.data).toLocaleDateString('it-IT'),
+                patient: patient,
+                sedute: fattura.sedute,
+                imponibile: fattura.imponibile,
+                enpap: fattura.enpap,
+                bollo: fattura.bollo,
+                totale: fattura.totale
+            });
+
+            // Aggiorna pulsante pagamento
+            const btn = document.getElementById('btnTogglePagamento');
+            if (fattura.pagata) {
+                btn.innerHTML = '<i class="fas fa-undo"></i> Segna Non Pagata';
+                btn.style.background = '#ef5350';
+            } else {
+                btn.innerHTML = '<i class="fas fa-euro-sign"></i> Segna Pagata';
+                btn.style.background = '';
+            }
+
+            document.getElementById('dettaglioFatturaModal').classList.add('active');
+        }
+
+        function closeDettaglioFatturaModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('dettaglioFatturaModal').classList.remove('active');
+            currentFattura = null;
+        }
+
+        function togglePagamentoFattura() {
+            if (!currentFattura) return;
+
+            const fatturaIndex = fatture.findIndex(f => f.id === currentFattura.id);
+            if (fatturaIndex === -1) return;
+
+            if (fatture[fatturaIndex].pagata) {
+                fatture[fatturaIndex].pagata = false;
+                fatture[fatturaIndex].dataPagamento = null;
+            } else {
+                fatture[fatturaIndex].pagata = true;
+                fatture[fatturaIndex].dataPagamento = new Date().toISOString().split('T')[0];
+            }
+
+            saveFatture();
+            closeDettaglioFatturaModal();
+            renderFattureEmesse();
+        }
+
+        function eliminaFattura() {
+            if (!currentFattura) return;
+            if (!confirm(`Eliminare la fattura n. ${currentFattura.numero}/${currentFattura.anno}?\n\nLe sedute associate torneranno "da fatturare".`)) return;
+
+            // Rimuovi flag fatturata dalle sedute
+            const patientIndex = patients.findIndex(p => p.id === currentFattura.patientId);
+            if (patientIndex !== -1) {
+                currentFattura.sedute.forEach(s => {
+                    if (patients[patientIndex].appointments[s.index]) {
+                        patients[patientIndex].appointments[s.index].fatturata = false;
+                        patients[patientIndex].appointments[s.index].fatturaId = null;
+                    }
+                });
+                savePatients();
+            }
+
+            fatture = fatture.filter(f => f.id !== currentFattura.id);
+            saveFatture();
+
+            closeDettaglioFatturaModal();
+            renderFattureEmesse();
+        }
+
+        function stampaFatturaCorrente() {
+            if (!currentFattura) return;
+            stampaFattura(currentFattura);
+        }
+
+        function stampaFattura(fattura) {
+            const patient = patients.find(p => p.id === fattura.patientId) || {
+                nome: fattura.patientName.split(' ').slice(1).join(' '),
+                cognome: fattura.patientName.split(' ')[0],
+                codiceFiscale: fattura.patientCF,
+                indirizzo: '',
+                cap: '',
+                citta: '',
+                provincia: ''
+            };
+
+            const html = generateFatturaHTML({
+                numero: fattura.numero,
+                anno: fattura.anno,
+                data: new Date(fattura.data).toLocaleDateString('it-IT'),
+                patient: patient,
+                sedute: fattura.sedute,
+                imponibile: fattura.imponibile,
+                enpap: fattura.enpap,
+                bollo: fattura.bollo,
+                totale: fattura.totale
+            });
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Fattura ${fattura.numero}/${fattura.anno}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 2rem; max-width: 800px; margin: 0 auto; }
+                        .fattura-header { display: flex; justify-content: space-between; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #2E7D32; }
+                        .fattura-prof { font-size: 0.9rem; line-height: 1.6; }
+                        .fattura-prof strong { font-size: 1.2rem; display: block; margin-bottom: 0.5rem; color: #2E7D32; }
+                        .fattura-numero-box { text-align: right; }
+                        .fattura-numero-box .numero { font-size: 1.5rem; font-weight: bold; color: #2E7D32; }
+                        .fattura-cliente { margin-bottom: 2rem; padding: 1rem; background: #f5f5f5; border-radius: 8px; }
+                        .fattura-cliente strong { display: block; margin-bottom: 0.5rem; }
+                        .fattura-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+                        .fattura-table th, .fattura-table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #ddd; }
+                        .fattura-table th { background: #e8f5e9; }
+                        .fattura-table .text-right { text-align: right; }
+                        .fattura-totali { margin-left: auto; width: 250px; }
+                        .fattura-totali .riga { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #eee; }
+                        .fattura-totali .riga.totale { font-weight: bold; font-size: 1.2rem; border-top: 2px solid #2E7D32; border-bottom: 2px solid #2E7D32; margin-top: 0.5rem; padding-top: 0.75rem; }
+                        .fattura-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.8rem; color: #666; }
+                        @media print { body { padding: 0; } }
+                    </style>
+                </head>
+                <body>
+                    ${html}
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Registro Incassi
+        function renderRegistroIncassi() {
+            const filterMese = document.getElementById('filterMeseIncassi').value;
+            const anno = new Date().getFullYear();
+
+            let fattureFiltered = fatture.filter(f => f.anno === anno);
+            
+            if (filterMese) {
+                fattureFiltered = fattureFiltered.filter(f => {
+                    const data = f.dataPagamento || f.data;
+                    return data.substring(5, 7) === filterMese;
+                });
+            }
+
+            // Calcola totali
+            const totaleIncassato = fattureFiltered.filter(f => f.pagata).reduce((sum, f) => sum + f.totale, 0);
+            const totaleDaIncassare = fattureFiltered.filter(f => !f.pagata).reduce((sum, f) => sum + f.totale, 0);
+
+            document.getElementById('totaleIncassato').textContent = `€${totaleIncassato.toFixed(2)}`;
+            document.getElementById('totaleDaIncassare').textContent = `€${totaleDaIncassare.toFixed(2)}`;
+
+            const list = document.getElementById('registroIncassiList');
+            if (fattureFiltered.length === 0) {
+                list.innerHTML = '<div class="empty-state"><i class="fas fa-euro-sign"></i><p>Nessun movimento trovato</p></div>';
+                return;
+            }
+
+            // Ordina per data
+            fattureFiltered.sort((a, b) => new Date(b.data) - new Date(a.data));
+
+            list.innerHTML = fattureFiltered.map(f => `
+                <div class="incasso-item" onclick="openDettaglioFattura('${f.id}')">
+                    <div class="incasso-info">
+                        <div class="incasso-fattura">Fattura n. ${f.numero}/${f.anno}</div>
+                        <div class="incasso-paziente">
+                            <i class="fas fa-user"></i> ${f.patientName}
+                            ${f.pagata && f.dataPagamento ? ` - <i class="fas fa-calendar-check"></i> Pagata il ${new Date(f.dataPagamento).toLocaleDateString('it-IT')}` : ''}
+                        </div>
+                    </div>
+                    <div class="incasso-stato ${f.pagata ? 'stato-pagata' : 'stato-da-pagare'}">
+                        ${f.pagata ? '<i class="fas fa-check"></i> Incassata' : '<i class="fas fa-clock"></i> Da incassare'}
+                    </div>
+                    <div class="incasso-importo">€${f.totale.toFixed(2)}</div>
+                </div>
+            `).join('');
+        }
+
+        // =====================
+        // CALENDAR
+        // =====================
+        let currentCalendarDate = new Date();
+        let calendarView = 'week'; // 'week' or 'month'
+        let editingAppointment = null;
+
+        const HOURS_START = 8;
+        const HOURS_END = 20;
+
+        function setCalendarView(view) {
+            calendarView = view;
+            document.getElementById('weekViewBtn').classList.toggle('active', view === 'week');
+            document.getElementById('monthViewBtn').classList.toggle('active', view === 'month');
+            document.getElementById('weekView').style.display = view === 'week' ? 'block' : 'none';
+            document.getElementById('monthView').style.display = view === 'month' ? 'block' : 'none';
+            renderCalendar();
+        }
+
+        function navigateCalendar(direction) {
+            if (calendarView === 'week') {
+                currentCalendarDate.setDate(currentCalendarDate.getDate() + (direction * 7));
+            } else {
+                currentCalendarDate.setMonth(currentCalendarDate.getMonth() + direction);
+            }
+            renderCalendar();
+        }
+
+        function goToToday() {
+            currentCalendarDate = new Date();
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            if (calendarView === 'week') {
+                renderWeekView();
+            } else {
+                renderMonthView();
+            }
+        }
+
+        function getWeekDates(date) {
+            const week = [];
+            const current = new Date(date);
+            const dayOfWeek = current.getDay();
+            const diff = dayOfWeek === 0 ? -6 : 1 - dayOfWeek; // Start from Monday
+            current.setDate(current.getDate() + diff);
+            
+            for (let i = 0; i < 7; i++) {
+                week.push(new Date(current));
+                current.setDate(current.getDate() + 1);
+            }
+            return week;
+        }
+
+        function getAllAppointments() {
+            const appointments = [];
+            patients.forEach(patient => {
+                (patient.appointments || []).forEach(appt => {
+                    appointments.push({
+                        patientId: patient.id,
+                        patientName: `${patient.nome || ''} ${patient.cognome || ''}`.trim(),
+                        datetime: appt.datetime || appt,
+                        duration: appt.duration || 60,
+                        notes: appt.notes || ''
+                    });
+                });
+            });
+            return appointments;
+        }
+
+        function renderWeekView() {
+            const weekDates = getWeekDates(currentCalendarDate);
+            const today = new Date().toDateString();
+            const dayNames = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+            
+            // Update title
+            const startMonth = weekDates[0].toLocaleDateString('it-IT', { month: 'long' });
+            const endMonth = weekDates[6].toLocaleDateString('it-IT', { month: 'long' });
+            const year = weekDates[0].getFullYear();
+            if (startMonth === endMonth) {
+                document.getElementById('calendarTitle').textContent = `${startMonth} ${year}`;
+            } else {
+                document.getElementById('calendarTitle').textContent = `${startMonth} - ${endMonth} ${year}`;
+            }
+
+            // Render header
+            const header = document.getElementById('weekHeader');
+            header.innerHTML = '<div class="week-header-cell"></div>'; // Empty corner
+            weekDates.forEach((date, i) => {
+                const isToday = date.toDateString() === today;
+                header.innerHTML += `
+                    <div class="week-header-cell ${isToday ? 'today' : ''}">
+                        <span>${dayNames[i]}</span>
+                        <span class="day-number">${date.getDate()}</span>
+                    </div>
+                `;
+            });
+
+            // Render grid
+            const grid = document.getElementById('weekGrid');
+            grid.innerHTML = '';
+            
+            const appointments = getAllAppointments();
+
+            for (let hour = HOURS_START; hour < HOURS_END; hour++) {
+                // Time column
+                grid.innerHTML += `<div class="time-slot">${hour}:00</div>`;
+                
+                // Day columns
+                weekDates.forEach(date => {
+                    const dateStr = date.toISOString().split('T')[0];
+                    const dayAppts = appointments.filter(a => {
+                        const apptDate = new Date(a.datetime);
+                        return apptDate.toDateString() === date.toDateString() && apptDate.getHours() === hour;
+                    });
+
+                    let apptsHtml = '';
+                    dayAppts.forEach(appt => {
+                        const time = new Date(appt.datetime).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
+                        apptsHtml += `
+                            <div class="calendar-appointment" onclick="event.stopPropagation(); openAppointmentModal('${appt.patientId}', '${appt.datetime}')" title="${appt.patientName} - ${time}">
+                                ${time} ${appt.patientName}
+                            </div>
+                        `;
+                    });
+
+                    grid.innerHTML += `
+                        <div class="day-column" onclick="openNewAppointmentModal('${dateStr}', ${hour})">
+                            ${apptsHtml}
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function renderMonthView() {
+            const year = currentCalendarDate.getFullYear();
+            const month = currentCalendarDate.getMonth();
+            
+            // Update title
+            const monthName = currentCalendarDate.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+            document.getElementById('calendarTitle').textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1; // Adjust for Monday start
+            
+            const grid = document.getElementById('monthGrid');
+            grid.innerHTML = '';
+            
+            const today = new Date().toDateString();
+            const appointments = getAllAppointments();
+
+            // Previous month days
+            const prevMonthLast = new Date(year, month, 0);
+            for (let i = startDay - 1; i >= 0; i--) {
+                const day = prevMonthLast.getDate() - i;
+                const date = new Date(year, month - 1, day);
+                grid.innerHTML += createMonthDay(date, true, today, appointments);
+            }
+
+            // Current month days
+            for (let day = 1; day <= lastDay.getDate(); day++) {
+                const date = new Date(year, month, day);
+                grid.innerHTML += createMonthDay(date, false, today, appointments);
+            }
+
+            // Next month days
+            const totalCells = grid.children.length;
+            const remainingCells = 42 - totalCells; // 6 rows x 7 days
+            for (let day = 1; day <= remainingCells; day++) {
+                const date = new Date(year, month + 1, day);
+                grid.innerHTML += createMonthDay(date, true, today, appointments);
+            }
+        }
+
+        function createMonthDay(date, isOtherMonth, today, appointments) {
+            const isToday = date.toDateString() === today;
+            const dateStr = date.toISOString().split('T')[0];
+            
+            const dayAppts = appointments.filter(a => new Date(a.datetime).toDateString() === date.toDateString());
+            
+            let apptsHtml = '';
+            const maxShow = 3;
+            dayAppts.slice(0, maxShow).forEach(appt => {
+                const time = new Date(appt.datetime).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
+                apptsHtml += `
+                    <div class="month-appointment" onclick="event.stopPropagation(); openAppointmentModal('${appt.patientId}', '${appt.datetime}')" title="${appt.patientName}">
+                        ${time} ${appt.patientName.split(' ')[0]}
+                    </div>
+                `;
+            });
+            if (dayAppts.length > maxShow) {
+                apptsHtml += `<div class="month-more">+${dayAppts.length - maxShow} altri</div>`;
+            }
+
+            return `
+                <div class="month-day ${isOtherMonth ? 'other-month' : ''} ${isToday ? 'today' : ''}" onclick="openNewAppointmentModal('${dateStr}', 9)">
+                    <div class="day-num">${date.getDate()}</div>
+                    ${apptsHtml}
+                </div>
+            `;
+        }
+
+        // =====================
+        // APPOINTMENT MODAL
+        // =====================
+        function openNewAppointmentModal(dateStr, hour) {
+            editingAppointment = null;
+            document.getElementById('modalTitle').textContent = 'Nuovo Appuntamento';
+            document.getElementById('btnDeleteAppt').style.display = 'none';
+            
+            // Populate patients dropdown
+            const select = document.getElementById('modalPatient');
+            select.innerHTML = '<option value="">-- Seleziona paziente --</option>';
+            patients.sort((a, b) => {
+                const nameA = `${a.cognome || ''} ${a.nome || ''}`.toLowerCase();
+                const nameB = `${b.cognome || ''} ${b.nome || ''}`.toLowerCase();
+                return nameA.localeCompare(nameB);
+            }).forEach(p => {
+                select.innerHTML += `<option value="${p.id}">${p.cognome} ${p.nome}</option>`;
+            });
+
+            document.getElementById('modalDate').value = dateStr;
+            document.getElementById('modalTime').value = `${hour.toString().padStart(2, '0')}:00`;
+            document.getElementById('modalDuration').value = '60';
+            document.getElementById('modalNotes').value = '';
+
+            document.getElementById('appointmentModal').classList.add('active');
+        }
+
+        function openAppointmentModal(patientId, datetime) {
+            const patient = patients.find(p => p.id === patientId);
+            if (!patient) return;
+
+            const apptIndex = (patient.appointments || []).findIndex(a => {
+                const apptDt = a.datetime || a;
+                return apptDt === datetime;
+            });
+            
+            if (apptIndex === -1) return;
+
+            const appt = patient.appointments[apptIndex];
+            editingAppointment = { patientId, apptIndex, originalDatetime: datetime };
+
+            document.getElementById('modalTitle').textContent = 'Modifica Appuntamento';
+            document.getElementById('btnDeleteAppt').style.display = 'inline-flex';
+
+            // Populate patients dropdown
+            const select = document.getElementById('modalPatient');
+            select.innerHTML = '<option value="">-- Seleziona paziente --</option>';
+            patients.sort((a, b) => {
+                const nameA = `${a.cognome || ''} ${a.nome || ''}`.toLowerCase();
+                const nameB = `${b.cognome || ''} ${b.nome || ''}`.toLowerCase();
+                return nameA.localeCompare(nameB);
+            }).forEach(p => {
+                select.innerHTML += `<option value="${p.id}">${p.cognome} ${p.nome}</option>`;
+            });
+            select.value = patientId;
+
+            const dt = new Date(appt.datetime || appt);
+            document.getElementById('modalDate').value = dt.toISOString().split('T')[0];
+            document.getElementById('modalTime').value = dt.toTimeString().slice(0, 5);
+            document.getElementById('modalDuration').value = appt.duration || '60';
+            document.getElementById('modalNotes').value = appt.notes || '';
+
+            document.getElementById('appointmentModal').classList.add('active');
+        }
+
+        function closeAppointmentModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('appointmentModal').classList.remove('active');
+            editingAppointment = null;
+        }
+
+        function saveAppointmentFromModal() {
+            const patientId = document.getElementById('modalPatient').value;
+            const date = document.getElementById('modalDate').value;
+            const time = document.getElementById('modalTime').value;
+            const duration = document.getElementById('modalDuration').value;
+            const notes = document.getElementById('modalNotes').value;
+
+            if (!patientId) {
+                alert('Seleziona un paziente');
+                return;
+            }
+            if (!date || !time) {
+                alert('Inserisci data e ora');
+                return;
+            }
+
+            const datetime = `${date}T${time}`;
+            const appointmentData = {
+                datetime: datetime,
+                duration: parseInt(duration),
+                notes: notes
+            };
+
+            const patientIndex = patients.findIndex(p => p.id === patientId);
+            if (patientIndex === -1) return;
+
+            if (!patients[patientIndex].appointments) {
+                patients[patientIndex].appointments = [];
+            }
+
+            if (editingAppointment) {
+                // If patient changed, remove from old patient and add to new
+                if (editingAppointment.patientId !== patientId) {
+                    const oldPatientIndex = patients.findIndex(p => p.id === editingAppointment.patientId);
+                    if (oldPatientIndex !== -1) {
+                        patients[oldPatientIndex].appointments = patients[oldPatientIndex].appointments.filter(a => {
+                            const dt = a.datetime || a;
+                            return dt !== editingAppointment.originalDatetime;
+                        });
+                    }
+                    patients[patientIndex].appointments.push(appointmentData);
+                } else {
+                    // Update existing appointment
+                    const apptIndex = patients[patientIndex].appointments.findIndex(a => {
+                        const dt = a.datetime || a;
+                        return dt === editingAppointment.originalDatetime;
+                    });
+                    if (apptIndex !== -1) {
+                        patients[patientIndex].appointments[apptIndex] = appointmentData;
+                    }
+                }
+            } else {
+                // New appointment
+                patients[patientIndex].appointments.push(appointmentData);
+            }
+
+            savePatients();
+            closeAppointmentModal();
+            renderCalendar();
+        }
+
+        function deleteAppointmentFromModal() {
+            if (!editingAppointment) return;
+            if (!confirm('Eliminare questo appuntamento?')) return;
+
+            const patientIndex = patients.findIndex(p => p.id === editingAppointment.patientId);
+            if (patientIndex !== -1) {
+                patients[patientIndex].appointments = patients[patientIndex].appointments.filter(a => {
+                    const dt = a.datetime || a;
+                    return dt !== editingAppointment.originalDatetime;
+                });
+                savePatients();
+            }
+
+            closeAppointmentModal();
+            renderCalendar();
+        }
+
+        // =====================
+        // HOME STATS
+        // =====================
+        function updateHomeStats() {
+            // Pazienti attivi
+            document.getElementById('statPazientiAttivi').textContent = patients.length;
+
+            // Appuntamenti oggi
+            const today = new Date().toDateString();
+            let appuntamentiOggi = 0;
+            patients.forEach(p => {
+                (p.appointments || []).forEach(appt => {
+                    const datetime = appt.datetime || appt;
+                    if (new Date(datetime).toDateString() === today) {
+                        appuntamentiOggi++;
+                    }
+                });
+            });
+            document.getElementById('statAppuntamentiOggi').textContent = appuntamentiOggi;
+
+            // Incassi settimana - calcola da fatture pagate questa settimana
+            const now = new Date();
+            const startOfWeek = new Date(now);
+            const dayOfWeek = now.getDay();
+            const diff = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+            startOfWeek.setDate(now.getDate() - diff);
+            startOfWeek.setHours(0, 0, 0, 0);
+
+            const fattureList = JSON.parse(localStorage.getItem('psicogest-fatture-v1')) || [];
+            const incassiSettimana = fattureList
+                .filter(f => f.pagata && f.dataPagamento && new Date(f.dataPagamento) >= startOfWeek)
+                .reduce((sum, f) => sum + f.totale, 0);
+
+            document.getElementById('statIncassiSettimana').textContent = `€${incassiSettimana.toFixed(0)}`;
+        }
+
+        // =====================
+        // PATIENTS LIST
+        // =====================
+        function renderPatients(patientsToRender = patients) {
+            const grid = document.getElementById('patientsGrid');
+            grid.innerHTML = '';
+
+            if (patientsToRender.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <i class="fas fa-users"></i>
+                        <h3>Nessun paziente</h3>
+                        <p>Clicca "Nuovo Paziente" per iniziare</p>
+                    </div>
+                `;
+                return;
+            }
+
+            patientsToRender.sort((a, b) => {
+                const nameA = `${a.cognome || ''} ${a.nome || ''}`.trim().toLowerCase();
+                const nameB = `${b.cognome || ''} ${b.nome || ''}`.trim().toLowerCase();
+                return nameA.localeCompare(nameB);
+            }).forEach(patient => {
+                const card = document.createElement('div');
+                card.className = 'patient-card';
+                card.onclick = () => openPatientDetail(patient.id);
+                
+                const fullName = `${patient.nome || ''} ${patient.cognome || ''}`.trim() || 'Senza nome';
+                const avatar = (patient.nome || patient.cognome || 'N').charAt(0).toUpperCase();
+                
+                // Handle both old format (string) and new format (object)
+                const sortedAppts = (patient.appointments || []).map(a => a.datetime || a).sort((a, b) => new Date(a) - new Date(b));
+                const nextAppt = sortedAppts.find(a => new Date(a) >= new Date());
+
+                card.innerHTML = `
+                    <div class="patient-avatar">${avatar}</div>
+                    <div class="patient-name">${fullName}</div>
+                    <div class="patient-meta">N. ${sortedAppts.length} sedute</div>
+                    ${nextAppt ? `<div class="patient-next-appt"><i class="fas fa-calendar"></i> Prossimo: ${new Date(nextAppt).toLocaleDateString('it-IT')}</div>` : ''}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterPatients() {
+            const query = document.getElementById('patientSearch').value.toLowerCase();
+            const filtered = patients.filter(p => {
+                const fullName = `${p.nome || ''} ${p.cognome || ''}`.toLowerCase();
+                return fullName.includes(query);
+            });
+            renderPatients(filtered);
+        }
+
+        function addNewPatient() {
+            const nome = prompt('Nome del nuovo paziente:');
+            if (!nome || !nome.trim()) return;
+
+            const cognome = prompt('Cognome del nuovo paziente:');
+            if (!cognome || !cognome.trim()) return;
+
+            const newPatient = {
+                id: 'p' + Date.now(),
+                nome: nome.trim(),
+                cognome: cognome.trim(),
+                birthdate: '',
+                codiceFiscale: '',
+                indirizzo: '',
+                citta: '',
+                cap: '',
+                provincia: '',
+                telefono: '',
+                email: '',
+                tariffa: 70,
+                anamnesi: '',
+                diagnosi: '',
+                prognosi: '',
+                followup: '',
+                notes: '',
+                appointments: [],
+                createdAt: new Date().toISOString()
+            };
+
+            patients.push(newPatient);
+            savePatients();
+            openPatientDetail(newPatient.id);
+        }
+
+        // =====================
+        // PATIENT DETAIL
+        // =====================
+        function openPatientDetail(id) {
+            currentPatient = patients.find(p => p.id === id);
+            if (currentPatient) {
+                loadPatientDetail();
+                showPage('patientDetailPage');
+                // Reset to first tab
+                document.querySelectorAll('#patientDetailPage .tab-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('#patientDetailPage .tab-content').forEach(content => content.classList.remove('active'));
+                document.querySelector('#patientDetailPage .tab-btn[data-tab="anagrafica"]').classList.add('active');
+                document.getElementById('anagrafica-tab').classList.add('active');
+            }
+        }
+
+        function loadPatientDetail() {
+            const fullName = `${currentPatient.nome || ''} ${currentPatient.cognome || ''}`.trim() || 'Senza nome';
+            const avatar = (currentPatient.nome || currentPatient.cognome || 'N').charAt(0).toUpperCase();
+
+            document.getElementById('patientName').textContent = fullName;
+            document.getElementById('patientAvatar').textContent = avatar;
+            document.getElementById('patientId').textContent = `ID: ${currentPatient.id}`;
+
+            // Appointments stats - handle both old format (string) and new format (object)
+            const sortedAppts = (currentPatient.appointments || [])
+                .map(a => a.datetime || a)
+                .sort((a, b) => new Date(a) - new Date(b));
+            const now = new Date();
+            const futureAppts = sortedAppts.filter(a => new Date(a) >= now);
+            const pastAppts = sortedAppts.filter(a => new Date(a) < now);
+
+            document.getElementById('nextAppt').textContent = futureAppts[0] ? new Date(futureAppts[0]).toLocaleDateString('it-IT') : '--';
+            document.getElementById('totalSessions').textContent = sortedAppts.length;
+            document.getElementById('lastVisit').textContent = pastAppts[pastAppts.length - 1] ? new Date(pastAppts[pastAppts.length - 1]).toLocaleDateString('it-IT') : '--';
+
+            // Anagrafica fields
+            document.getElementById('editNome').value = currentPatient.nome || '';
+            document.getElementById('editCognome').value = currentPatient.cognome || '';
+            document.getElementById('editBirthdate').value = currentPatient.birthdate || '';
+            document.getElementById('editCodiceFiscale').value = currentPatient.codiceFiscale || '';
+            document.getElementById('editIndirizzo').value = currentPatient.indirizzo || '';
+            document.getElementById('editCitta').value = currentPatient.citta || '';
+            document.getElementById('editCAP').value = currentPatient.cap || '';
+            document.getElementById('editProvincia').value = currentPatient.provincia || '';
+            document.getElementById('editTelefono').value = currentPatient.telefono || '';
+            document.getElementById('editEmail').value = currentPatient.email || '';
+            document.getElementById('editTariffa').value = currentPatient.tariffa || 70;
+
+            // Clinical fields
+            ['anamnesi', 'diagnosi', 'prognosi', 'followup'].forEach(field => {
+                document.getElementById(field).textContent = currentPatient[field] || '';
+            });
+            document.getElementById('notes').value = currentPatient.notes || '';
+
+            // Appointments list
+            renderPatientAppointments();
+        }
+
+        function switchDetailTab(event) {
+            const tab = event.target.closest('.tab-btn').dataset.tab;
+            document.querySelectorAll('#patientDetailPage .tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('#patientDetailPage .tab-content').forEach(content => content.classList.remove('active'));
+            event.target.closest('.tab-btn').classList.add('active');
+            document.getElementById(tab + '-tab').classList.add('active');
+        }
+
+        function renderPatientAppointments() {
+            const list = document.getElementById('apptList');
+            list.innerHTML = '';
+
+            // Handle both old format (string) and new format (object)
+            const appts = (currentPatient.appointments || []).map((a, originalIndex) => ({
+                datetime: a.datetime || a,
+                duration: a.duration || 60,
+                notes: a.notes || '',
+                originalIndex: originalIndex
+            })).sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+
+            if (!appts.length) {
+                list.innerHTML = '<div class="empty-state"><i class="fas fa-calendar-times"></i><p>Nessun appuntamento programmato</p></div>';
+                return;
+            }
+
+            appts.forEach((appt) => {
+                const dt = new Date(appt.datetime);
+                const isPast = dt < new Date();
+                const div = document.createElement('div');
+                div.className = 'appt-item';
+                div.style.opacity = isPast ? '0.6' : '1';
+                div.innerHTML = `
+                    <div>
+                        <div style="font-weight:600;"><i class="fas fa-clock" style="margin-right:0.5rem;"></i>${dt.toLocaleDateString('it-IT')} ${dt.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})}</div>
+                        <small style="color:${isPast ? 'var(--text-muted)' : '#4CAF50'};">${isPast ? 'Completato' : 'Programmato'} - ${appt.duration} min</small>
+                        ${appt.notes ? `<div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.25rem;">${appt.notes}</div>` : ''}
+                    </div>
+                    <button onclick="deletePatientAppt(${appt.originalIndex})" style="background:none;border:none;color:#ef5350;cursor:pointer;font-size:1.4rem;font-weight:bold;padding:0.5rem;" title="Elimina">&times;</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function addAppointment() {
+            const input = document.getElementById('newApptDate');
+            if (!input.value || !currentPatient) {
+                alert('Seleziona data e ora');
+                return;
+            }
+
+            if (!currentPatient.appointments) currentPatient.appointments = [];
+            
+            // Use new object format
+            currentPatient.appointments.push({
+                datetime: input.value,
+                duration: 60,
+                notes: ''
+            });
+
+            const idx = patients.findIndex(p => p.id === currentPatient.id);
+            patients[idx] = currentPatient;
+            savePatients();
+            loadPatientDetail();
+            input.value = '';
+        }
+
+        function deletePatientAppt(originalIndex) {
+            if (!currentPatient || !currentPatient.appointments) return;
+            if (!confirm('Eliminare questo appuntamento?')) return;
+
+            currentPatient.appointments.splice(originalIndex, 1);
+
+            const idx = patients.findIndex(p => p.id === currentPatient.id);
+            patients[idx] = currentPatient;
+            savePatients();
+            loadPatientDetail();
+        }
+
+        function deleteCurrentPatient() {
+            if (!currentPatient) return;
+            if (!confirm(`Eliminare definitivamente ${currentPatient.nome} ${currentPatient.cognome}?\n\nQuesta azione non può essere annullata.`)) return;
+
+            patients = patients.filter(p => p.id !== currentPatient.id);
+            savePatients();
+            currentPatient = null;
+            goToPatients();
+        }
+
+        // =====================
+        // AUTO-SAVE
+        // =====================
+        document.addEventListener('input', (e) => {
+            if (!currentPatient) return;
+
+            // Anagrafica fields
+            const anagraficaFields = {
+                'editNome': 'nome',
+                'editCognome': 'cognome',
+                'editBirthdate': 'birthdate',
+                'editCodiceFiscale': 'codiceFiscale',
+                'editIndirizzo': 'indirizzo',
+                'editCitta': 'citta',
+                'editCAP': 'cap',
+                'editProvincia': 'provincia',
+                'editTelefono': 'telefono',
+                'editEmail': 'email',
+                'editTariffa': 'tariffa'
+            };
+
+            if (anagraficaFields[e.target.id]) {
+                let value = e.target.value;
+                if (e.target.id === 'editTariffa') value = parseFloat(value) || 0;
+                if (e.target.id === 'editCodiceFiscale') value = value.toUpperCase();
+                if (e.target.id === 'editProvincia') value = value.toUpperCase();
+                
+                currentPatient[anagraficaFields[e.target.id]] = value;
+                
+                // Update display
+                if (e.target.id === 'editNome' || e.target.id === 'editCognome') {
+                    const fullName = `${currentPatient.nome || ''} ${currentPatient.cognome || ''}`.trim() || 'Senza nome';
+                    const avatar = (currentPatient.nome || currentPatient.cognome || 'N').charAt(0).toUpperCase();
+                    document.getElementById('patientName').textContent = fullName;
+                    document.getElementById('patientAvatar').textContent = avatar;
+                }
+            }
+
+            // Clinical fields (contenteditable)
+            if (['anamnesi', 'diagnosi', 'prognosi', 'followup'].includes(e.target.id)) {
+                currentPatient[e.target.id] = e.target.textContent;
+            }
+
+            // Notes textarea
+            if (e.target.id === 'notes') {
+                currentPatient.notes = e.target.value;
+            }
+
+            // Save
+            const idx = patients.findIndex(p => p.id === currentPatient.id);
+            if (idx !== -1) {
+                patients[idx] = currentPatient;
+                savePatients();
+            }
+        });
+
+        // =====================
+        // PROFILE MENU
+        // =====================
+        function toggleProfileMenu() {
+            const dropdown = document.querySelector('.profile-dropdown');
+            dropdown.classList.toggle('open');
+        }
+
+        // Chiudi menu se si clicca fuori
+        document.addEventListener('click', (e) => {
+            const dropdown = document.querySelector('.profile-dropdown');
+            if (dropdown && !dropdown.contains(e.target)) {
+                dropdown.classList.remove('open');
+            }
+        });
+
+        function updateProfileDisplay() {
+            const nome = settings.nome || 'Professionista';
+            const iniziale = nome.charAt(0).toUpperCase();
+            const nomeBrief = nome.split(' ')[0]; // Solo primo nome
+            
+            document.getElementById('profileName').textContent = nomeBrief;
+            document.getElementById('profileAvatar').textContent = iniziale;
+        }
+
+        // =====================
+        // FILE MANAGEMENT
+        // =====================
+        function getAllData() {
+            return {
+                version: '1.0',
+                exportDate: new Date().toISOString(),
+                settings: settings,
+                patients: patients,
+                fatture: fatture
+            };
+        }
+
+        function loadAllData(data) {
+            if (data.settings) {
+                settings = data.settings;
+                saveSettings();
+            }
+            if (data.patients) {
+                patients = data.patients;
+                savePatients();
+            }
+            if (data.fatture) {
+                fatture = data.fatture;
+                saveFatture();
+            }
+            updateProfileDisplay();
+            updateHomeStats();
+        }
+
+        function salvaSuFile() {
+            toggleProfileMenu();
+            const data = getAllData();
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            const oggi = new Date().toISOString().split('T')[0];
+            a.download = `PsicoGest_backup_${oggi}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('Dati esportati con successo!');
+        }
+
+        function caricaDaFile() {
+            toggleProfileMenu();
+            document.getElementById('fileInput').click();
+        }
+
+        function handleFileLoad(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (!data.patients && !data.settings && !data.fatture) {
+                        throw new Error('Formato file non valido');
+                    }
+                    
+                    if (confirm(`Caricare i dati da "${file.name}"?\n\nQuesto sostituirà tutti i dati attuali.`)) {
+                        loadAllData(data);
+                        alert('Dati caricati con successo!');
+                        
+                        // Aggiorna la vista corrente
+                        const activePage = document.querySelector('.page.active');
+                        if (activePage.id === 'homePage') {
+                            updateHomeStats();
+                        } else if (activePage.id === 'patientsPage') {
+                            renderPatients();
+                        } else if (activePage.id === 'fatturazionePage') {
+                            renderSeduteDaFatturare();
+                        }
+                    }
+                } catch (error) {
+                    alert('Errore nel caricamento del file: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+            
+            // Reset input per permettere di ricaricare lo stesso file
+            event.target.value = '';
+        }
+
+        function esciApp() {
+            toggleProfileMenu();
+            if (confirm('Vuoi salvare i dati prima di uscire?')) {
+                salvaSuFile();
+            }
+            // Pulisce i dati e torna a una schermata "vuota"
+            // In una web app non possiamo chiudere la finestra, ma possiamo resettare
+        }
+
+        // Salvataggio automatico prima di chiudere la pagina
+        window.addEventListener('beforeunload', (e) => {
+            // I dati sono già salvati in localStorage in tempo reale
+            // Questo è solo un promemoria per l'utente
+            // e.preventDefault();
+            // e.returnValue = '';
+        });
+
+        // =====================
+        // INIT
+        // =====================
+        updateHomeStats();
+        updateProfileDisplay();
+    </script>
+</body>
+</html>
